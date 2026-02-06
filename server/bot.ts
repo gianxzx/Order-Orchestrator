@@ -104,15 +104,23 @@ client.once('ready', async () => {
   console.log(`Logged in as ${client.user?.tag}!`);
   
   // Register commands
-  if (TOKEN && CLIENT_ID && GUILD_ID) {
+  if (TOKEN && CLIENT_ID) {
     const rest = new REST({ version: '10' }).setToken(TOKEN);
     try {
       console.log('Started refreshing application (/) commands.');
-      await rest.put(DiscordRoutes.applicationGuildCommands(CLIENT_ID, GUILD_ID), { body: commands });
+      if (GUILD_ID) {
+        console.log(`Registering guild commands to: ${GUILD_ID}`);
+        await rest.put(DiscordRoutes.applicationGuildCommands(CLIENT_ID, GUILD_ID), { body: commands });
+      } else {
+        console.log('Registering global commands.');
+        await rest.put(DiscordRoutes.applicationCommands(CLIENT_ID), { body: commands });
+      }
       console.log('Successfully reloaded application (/) commands.');
     } catch (error) {
-      console.error(error);
+      console.error('Error refreshing commands:', error);
     }
+  } else {
+    console.warn('Missing CLIENT_ID or TOKEN for command registration.');
   }
 });
 
